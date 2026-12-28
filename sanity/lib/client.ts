@@ -10,3 +10,12 @@ export const client = createClient({
     studioUrl: studioUrl || "/studio",
   },
 });
+
+/** Authenticated published reads. `defineLive` omits the token for published
+ *  perspective, which returns nothing from a private dataset. */
+export const publishedClient = client.withConfig({
+  token: process.env.SANITY_VIEWER_TOKEN,
+  useCdn: false,
+  perspective: "published",
+  stega: false,
+});

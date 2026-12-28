@@ -1,5 +1,6 @@
 import { stegaClean } from "next-sanity";
 import type { SanityImageSource } from "@sanity/image-url";
+import { publishedClient } from "@/sanity/lib/client";
 import { sanityFetch } from "@/sanity/lib/live";
 import { urlFor } from "@/sanity/lib/image";
 import {
@@ -92,13 +93,22 @@ export function mapSanityProduct(doc: SanityProduct): Product | null {
 
 type FetchOptions = { stega?: boolean };
 
+async function fetchPublished<T>(
+  query: typeof PRODUCTS_QUERY | typeof PRODUCT_BY_SLUG_QUERY | typeof SITE_SETTINGS_QUERY,
+  params: Record<string, unknown> = {},
+  options: FetchOptions = {},
+): Promise<T | null> {
+  if (options.stega) {
+    const { data } = await sanityFetch({ query, params, stega: true });
+    return (data ?? null) as T | null;
+  }
+  return publishedClient.fetch<T>(query, params);
+}
+
 export async function getProducts(options: FetchOptions = {}): Promise<Product[]> {
   try {
-    const { data } = await sanityFetch({
-      query: PRODUCTS_QUERY,
-      stega: options.stega,
-    });
-    const docs = (data ?? []) as SanityProduct[];
+    const data = await fetchPublished<SanityProduct[]>(PRODUCTS_QUERY, {}, options);
+    const docs = data ?? [];
     const mapped = docs
       .map((doc) => mapSanityProduct(doc))
       .filter((product): product is Product => product !== null);
@@ -113,13 +123,13 @@ export async function getProduct(
   options: FetchOptions = {},
 ): Promise<Product | undefined> {
   try {
-    const { data } = await sanityFetch({
-      query: PRODUCT_BY_SLUG_QUERY,
-      params: { slug: stegaClean(slug) },
-      stega: options.stega,
-    });
+    const data = await fetchPublished<SanityProduct | null>(
+      PRODUCT_BY_SLUG_QUERY,
+      { slug: stegaClean(slug) },
+      options,
+    );
     if (data) {
-      const mapped = mapSanityProduct(data as SanityProduct);
+      const mapped = mapSanityProduct(data);
       if (mapped) return mapped;
     }
   } catch {
@@ -168,14 +178,16 @@ function sanityImageUrl(image: SanityHeroImage | null | undefined, width: number
 
 export async function getHeroMedia(): Promise<HeroMedia> {
   try {
-    const { data } = await sanityFetch({ query: SITE_SETTINGS_QUERY });
-    const hero = (data as { hero?: {
-      sceneImage?: SanityHeroImage | null;
-      packImage?: SanityHeroImage | null;
-      featuredImage?: SanityHeroImage | null;
-      featuredTitle?: string | null;
-      featuredHref?: string | null;
-    } | null } | null)?.hero;
+    const data = await fetchPublished<{
+      hero?: {
+        sceneImage?: SanityHeroImage | null;
+        packImage?: SanityHeroImage | null;
+        featuredImage?: SanityHeroImage | null;
+        featuredTitle?: string | null;
+        featuredHref?: string | null;
+      } | null;
+    } | null>(SITE_SETTINGS_QUERY);
+    const hero = data?.hero;
 
     return {
       sceneSrc: sanityImageUrl(hero?.sceneImage, 1600) ?? heroFallbacks.sceneSrc,
@@ -215,8 +227,7 @@ const aboutFallbacks: AboutContent = {
 
 export async function getAboutContent(): Promise<AboutContent> {
   try {
-    const { data } = await sanityFetch({ query: SITE_SETTINGS_QUERY });
-    const about = (data as {
+    const data = await fetchPublished<{
       about?: {
         eyebrow?: string | null;
         heading?: string | null;
@@ -224,7 +235,8 @@ export async function getAboutContent(): Promise<AboutContent> {
         ctaLabel?: string | null;
         photo?: SanityHeroImage | null;
       } | null;
-    } | null)?.about;
+    } | null>(SITE_SETTINGS_QUERY);
+    const about = data?.about;
 
     const paragraphs = (about?.paragraphs ?? [])
       .map((paragraph) => stegaClean(paragraph ?? "").trim())
@@ -245,8 +257,9 @@ export async function getAboutContent(): Promise<AboutContent> {
 
 export async function getSiteContacts(): Promise<SiteContact[]> {
   try {
-    const { data } = await sanityFetch({ query: SITE_SETTINGS_QUERY });
-    const settings = data as { contacts?: Array<Partial<SiteContact> | null> } | null;
+    const settings = await fetchPublished<{
+      contacts?: Array<Partial<SiteContact> | null>;
+    } | null>(SITE_SETTINGS_QUERY);
     const contacts = settings?.contacts
       ?.map((contact) =>
         contact
