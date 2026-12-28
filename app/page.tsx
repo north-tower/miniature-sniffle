@@ -5,15 +5,27 @@ import { SiteFooter, SiteHeader } from "@/components/site-chrome";
 import { contactWhatsappHref } from "@/lib/products";
 import { getProducts, getSiteContacts, primaryWhatsappHref } from "@/lib/catalog";
 import type { Metadata } from "next";
+import { JsonLd } from "@/components/json-ld";
+import { organizationJsonLd, websiteJsonLd } from "@/lib/structured-data";
 
 const heroFattener = "/assets/afyagold-cattle-feed-sack.png";
 
 export const instant = false;
 
 export const metadata: Metadata = {
-  title: "AfyaGold Distributors Kenya | Livestock Nutrition",
+  title: {
+    absolute: "AfyaGold Distributors Kenya | Livestock Nutrition",
+  },
   description:
     "AfyaGold dairy mineral and livestock growth supplements for Kenyan farmers, retailers and stockists. Browse products and enquire on WhatsApp.",
+  alternates: { canonical: "/" },
+  openGraph: {
+    title: "AfyaGold Distributors Kenya | Livestock Nutrition",
+    description:
+      "Dairy minerals and livestock supplements for Kenyan farms, families and wholesale partners.",
+    url: "/",
+    type: "website",
+  },
 };
 
 export default async function Home() {
@@ -24,6 +36,7 @@ export default async function Home() {
 
   return (
     <>
+      <JsonLd data={[organizationJsonLd(siteContacts), websiteJsonLd()]} />
       <SiteHeader />
       <main>
         <FarmHero

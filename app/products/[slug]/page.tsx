@@ -6,6 +6,8 @@ import { SiteFooter, SiteHeader } from "@/components/site-chrome";
 import { ProductGallery } from "@/components/product-gallery";
 import { formatPackSizes, whatsappLink } from "@/lib/products";
 import { getProduct, getProducts, getSiteContacts } from "@/lib/catalog";
+import { JsonLd } from "@/components/json-ld";
+import { breadcrumbJsonLd, productJsonLd } from "@/lib/structured-data";
 
 export const instant = false;
 
@@ -22,14 +24,24 @@ export async function generateMetadata({
   const { slug } = await params;
   const product = await getProduct(slug);
   if (!product) {
-    return { title: "Product" };
+    return { title: "Product", robots: { index: false, follow: true } };
   }
+
+  const image = product.images[0];
+  const canonical = `/products/${product.id}`;
+
   return {
-    title: product.name,
+    title: `${product.name} livestock supplement`,
     description: product.blurb,
+    alternates: { canonical },
     openGraph: {
       title: `${product.name} — AfyaGold`,
       description: product.blurb,
+      url: canonical,
+      type: "website",
+      images: image
+        ? [{ url: image.src, alt: image.alt }]
+        : undefined,
     },
   };
 }
@@ -52,6 +64,16 @@ export default async function ProductDetailPage({
 
   return (
     <>
+      <JsonLd
+        data={[
+          breadcrumbJsonLd([
+            { name: "Home", path: "/" },
+            { name: "Products", path: "/products" },
+            { name: product.name, path: `/products/${product.id}` },
+          ]),
+          productJsonLd(product),
+        ]}
+      />
       <SiteHeader />
       <main>
         <div className="site-shell site-shell--below-header">

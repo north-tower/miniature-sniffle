@@ -2,6 +2,13 @@ import type { Metadata } from "next";
 import { Suspense } from "react";
 import { DM_Sans, Fraunces } from "next/font/google";
 import { SanityLive } from "@/sanity/lib/live";
+import {
+  SITE_DESCRIPTION,
+  SITE_LOCALE,
+  SITE_NAME,
+  SITE_TAGLINE,
+  getSiteUrl,
+} from "@/lib/site";
 import "./globals.css";
 
 const dmSans = DM_Sans({
@@ -17,25 +24,58 @@ const fraunces = Fraunces({
 });
 
 export const metadata: Metadata = {
+  metadataBase: new URL(getSiteUrl()),
   title: {
-    default: "AfyaGold Distributors Kenya",
-    template: "%s | AfyaGold Distributors Kenya",
+    default: SITE_NAME,
+    template: `%s | ${SITE_NAME}`,
   },
-  description: "Livestock nutrition for Kenyan farms, families and wholesale partners.",
+  description: SITE_DESCRIPTION,
+  applicationName: SITE_NAME,
+  authors: [{ name: SITE_NAME }],
+  creator: SITE_NAME,
+  publisher: "Max Yield Gold",
+  category: "agriculture",
+  keywords: [
+    "AfyaGold",
+    "Afya Gold",
+    "livestock nutrition Kenya",
+    "dairy mineral supplement",
+    "cattle feed Kenya",
+    "stocklick",
+    "agrovets Kenya",
+  ],
+  robots: {
+    index: true,
+    follow: true,
+    googleBot: {
+      index: true,
+      follow: true,
+      "max-image-preview": "large",
+      "max-snippet": -1,
+      "max-video-preview": -1,
+    },
+  },
   openGraph: {
-    title: "AfyaGold Distributors Kenya",
-    description: "Explore AfyaGold's livestock nutrition products and connect with the team.",
     type: "website",
+    locale: SITE_LOCALE,
+    siteName: SITE_NAME,
+    title: SITE_NAME,
+    description: SITE_TAGLINE,
   },
   twitter: {
     card: "summary_large_image",
+    title: SITE_NAME,
+    description: SITE_TAGLINE,
+  },
+  alternates: {
+    canonical: "/",
   },
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html
-      lang="en"
+      lang="en-KE"
       className={`${dmSans.variable} ${fraunces.variable} h-full antialiased`}
     >
       <body className="min-h-full flex flex-col">

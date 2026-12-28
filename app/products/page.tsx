@@ -3,16 +3,21 @@ import { ArrowRight, MessageCircle, PackageCheck, Sprout } from "lucide-react";
 import { SiteFooter, SiteHeader } from "@/components/site-chrome";
 import { ProductCard } from "@/components/product-card";
 import { getProducts, getSiteContacts, primaryWhatsappHref } from "@/lib/catalog";
+import { JsonLd } from "@/components/json-ld";
+import { breadcrumbJsonLd, itemListJsonLd } from "@/lib/structured-data";
 
 export const instant = false;
 
 export const metadata: Metadata = {
-  title: "Our Products",
+  title: "Livestock Nutrition Products",
   description:
     "Browse the AfyaGold range: dairy minerals, growth licks, cattle feed and farm-care products. Ask about sizing, pricing and availability on WhatsApp.",
+  alternates: { canonical: "/products" },
   openGraph: {
-    title: "AfyaGold Products",
-    description: "Livestock nutrition for Kenyan farms, families and wholesale partners.",
+    title: "AfyaGold Livestock Nutrition Products",
+    description:
+      "Dairy minerals, growth licks, cattle feed and farm-care products for Kenyan farms and stockists.",
+    url: "/products",
   },
 };
 
@@ -24,6 +29,15 @@ export default async function ProductsPage() {
 
   return (
     <>
+      <JsonLd
+        data={[
+          breadcrumbJsonLd([
+            { name: "Home", path: "/" },
+            { name: "Products", path: "/products" },
+          ]),
+          itemListJsonLd(products),
+        ]}
+      />
       <SiteHeader />
       <main>
         <div className="site-shell site-shell--below-header">
@@ -33,7 +47,7 @@ export default async function ProductsPage() {
                 <span className="eyebrow__rule" aria-hidden="true" />
                 The AfyaGold range
               </div>
-              <h2>Nutrition for the work you do.</h2>
+              <h1>Nutrition for the work you do.</h1>
               <p>
                 Take a closer look at AfyaGold products, then ask the team anything
                 — sizing, pricing or the guidance on the label.
