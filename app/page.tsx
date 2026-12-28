@@ -2,15 +2,13 @@ import { ArrowRight, MessageCircle, PackageCheck, Sprout } from "lucide-react";
 import FarmHero from "@/components/FarmHero";
 import { ProductCard } from "@/components/product-card";
 import { SiteFooter, SiteHeader } from "@/components/site-chrome";
-import {
-  contactWhatsappHref,
-  products,
-  siteContacts,
-  whatsappHref,
-} from "@/lib/products";
+import { contactWhatsappHref } from "@/lib/products";
+import { getProducts, getSiteContacts, primaryWhatsappHref } from "@/lib/catalog";
 import type { Metadata } from "next";
 
 const heroFattener = "/assets/afyagold-cattle-feed-sack.png";
+
+export const instant = false;
 
 export const metadata: Metadata = {
   title: "AfyaGold Distributors Kenya | Livestock Nutrition",
@@ -18,7 +16,12 @@ export const metadata: Metadata = {
     "AfyaGold dairy mineral and livestock growth supplements for Kenyan farmers, retailers and stockists. Browse products and enquire on WhatsApp.",
 };
 
-export default function Home() {
+export default async function Home() {
+  const products = await getProducts();
+  const siteContacts = await getSiteContacts();
+  const whatsappHref = primaryWhatsappHref(siteContacts);
+  const whatsappDigits = siteContacts[0]?.whatsappDigits;
+
   return (
     <>
       <SiteHeader />
@@ -70,11 +73,21 @@ export default function Home() {
               </p>
             </div>
 
-            <ProductCard product={products[0]} featured />
+            {products[0] ? (
+              <ProductCard
+                product={products[0]}
+                featured
+                whatsappDigits={whatsappDigits}
+              />
+            ) : null}
 
             <div className="product-grid">
               {products.slice(1).map(product => (
-                <ProductCard key={product.id} product={product} />
+                <ProductCard
+                  key={product.id}
+                  product={product}
+                  whatsappDigits={whatsappDigits}
+                />
               ))}
             </div>
 
@@ -257,7 +270,7 @@ export default function Home() {
           </div>
         </section>
 
-        <SiteFooter />
+        <SiteFooter products={products} contacts={siteContacts} />
       </main>
     </>
   );

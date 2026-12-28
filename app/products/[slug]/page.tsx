@@ -4,9 +4,13 @@ import { notFound } from "next/navigation";
 import { ArrowLeft, ArrowRight, BadgeCheck, MessageCircle } from "lucide-react";
 import { SiteFooter, SiteHeader } from "@/components/site-chrome";
 import { ProductGallery } from "@/components/product-gallery";
-import { formatPackSizes, getProductById, products, whatsappLink } from "@/lib/products";
+import { formatPackSizes, whatsappLink } from "@/lib/products";
+import { getProduct, getProducts, getSiteContacts } from "@/lib/catalog";
 
-export function generateStaticParams() {
+export const instant = false;
+
+export async function generateStaticParams() {
+  const products = await getProducts();
   return products.map(product => ({ slug: product.id }));
 }
 
@@ -16,7 +20,7 @@ export async function generateMetadata({
   params: Promise<{ slug: string }>;
 }): Promise<Metadata> {
   const { slug } = await params;
-  const product = getProductById(slug);
+  const product = await getProduct(slug);
   if (!product) {
     return { title: "Product" };
   }
@@ -36,10 +40,15 @@ export default async function ProductDetailPage({
   params: Promise<{ slug: string }>;
 }) {
   const { slug } = await params;
-  const product = getProductById(slug);
+  const [product, products, siteContacts] = await Promise.all([
+    getProduct(slug),
+    getProducts(),
+    getSiteContacts(),
+  ]);
   if (!product) notFound();
 
   const others = products.filter(other => other.id !== product.id);
+  const whatsappDigits = siteContacts[0]?.whatsappDigits;
 
   return (
     <>
@@ -73,7 +82,7 @@ export default async function ProductDetailPage({
                 <div className="product-detail__actions">
                   <a
                     className="button button--primary"
-                    href={whatsappLink(product.askText)}
+                    href={whatsappLink(product.askText, whatsappDigits)}
                     target="_blank"
                     rel="noreferrer"
                   >
@@ -131,7 +140,7 @@ export default async function ProductDetailPage({
           </section>
         </div>
 
-        <SiteFooter />
+        <SiteFooter products={products} contacts={siteContacts} />
       </main>
     </>
   );

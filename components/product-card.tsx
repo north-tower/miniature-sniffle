@@ -3,7 +3,15 @@ import { ArrowRight, MessageCircle } from "lucide-react";
 import { ProductGallery } from "@/components/product-gallery";
 import { formatPackSizes, whatsappLink, type Product } from "@/lib/products";
 
-export function ProductCard({ product, featured = false }: { product: Product; featured?: boolean }) {
+export function ProductCard({
+  product,
+  featured = false,
+  whatsappDigits,
+}: {
+  product: Product;
+  featured?: boolean;
+  whatsappDigits?: string;
+}) {
   return (
     <article className={`product-card product-card--${product.variant}${featured ? " product-card--featured" : ""}`}>
       <ProductGallery
@@ -36,7 +44,7 @@ export function ProductCard({ product, featured = false }: { product: Product; f
           </Link>
           <a
             className="product-card__link product-card__link--whatsapp"
-            href={whatsappLink(product.askText)}
+            href={whatsappLink(product.askText, whatsappDigits)}
             target="_blank"
             rel="noreferrer"
             aria-label={`Ask about ${product.name} on WhatsApp`}

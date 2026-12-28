@@ -361,8 +361,9 @@ export function formatPackSizes(sizes: string[]): string {
   return sizes.join(" · ");
 }
 
-export function whatsappLink(message: string): string {
-  return `${whatsappHref}&text=${encodeURIComponent(message)}`;
+export function whatsappLink(message: string, digits = whatsappNumber): string {
+  const href = `https://wa.me/${digits}?text=Hello%20AfyaGold%2C%20I%27d%20like%20to%20learn%20more%20about%20your%20products.`;
+  return `${href}&text=${encodeURIComponent(message)}`;
 }
 
 /** Detail-page lookup: every product's detail page lives at /products/:id. */

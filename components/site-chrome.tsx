@@ -4,7 +4,14 @@ import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { ArrowRight, Menu, MessageCircle, X } from "lucide-react";
-import { contactWhatsappHref, products, siteContacts } from "@/lib/products";
+import {
+  contactWhatsappHref,
+  products as fallbackProducts,
+  siteContacts as fallbackContacts,
+  type Product,
+  type SiteContact,
+} from "@/lib/products";
+
 
 function useHomeHref() {
   const pathname = usePathname();
@@ -103,7 +110,13 @@ export function ClosingNote() {
   );
 }
 
-export function SiteFooter() {
+export function SiteFooter({
+  products = fallbackProducts,
+  contacts = fallbackContacts,
+}: {
+  products?: Product[];
+  contacts?: SiteContact[];
+}) {
   const href = useHomeHref();
   const featured = products.slice(0, 4);
 
@@ -146,7 +159,7 @@ export function SiteFooter() {
 
         <div className="site-footer__talk">
           <span>Talk to the team</span>
-          {siteContacts.map(contact => (
+          {contacts.map(contact => (
             <a
               key={contact.tel}
               className="site-footer__wa"
@@ -163,7 +176,7 @@ export function SiteFooter() {
               <ArrowRight size={16} aria-hidden="true" />
             </a>
           ))}
-          {siteContacts.map(contact => (
+          {contacts.map(contact => (
             <a key={`tel-${contact.tel}`} href={`tel:${contact.tel}`}>
               Call {contact.display}
             </a>

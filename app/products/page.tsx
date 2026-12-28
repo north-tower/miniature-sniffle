@@ -2,7 +2,9 @@ import type { Metadata } from "next";
 import { ArrowRight, MessageCircle, PackageCheck, Sprout } from "lucide-react";
 import { SiteFooter, SiteHeader } from "@/components/site-chrome";
 import { ProductCard } from "@/components/product-card";
-import { products, whatsappHref } from "@/lib/products";
+import { getProducts, getSiteContacts, primaryWhatsappHref } from "@/lib/catalog";
+
+export const instant = false;
 
 export const metadata: Metadata = {
   title: "Our Products",
@@ -14,7 +16,12 @@ export const metadata: Metadata = {
   },
 };
 
-export default function ProductsPage() {
+export default async function ProductsPage() {
+  const products = await getProducts();
+  const siteContacts = await getSiteContacts();
+  const whatsappHref = primaryWhatsappHref(siteContacts);
+  const whatsappDigits = siteContacts[0]?.whatsappDigits;
+
   return (
     <>
       <SiteHeader />
@@ -35,7 +42,11 @@ export default function ProductsPage() {
 
             <div className="product-grid">
               {products.map(product => (
-                <ProductCard key={product.id} product={product} />
+                <ProductCard
+                  key={product.id}
+                  product={product}
+                  whatsappDigits={whatsappDigits}
+                />
               ))}
             </div>
 
@@ -98,7 +109,7 @@ export default function ProductsPage() {
           </section>
         </div>
 
-        <SiteFooter />
+        <SiteFooter products={products} contacts={siteContacts} />
       </main>
     </>
   );

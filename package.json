@@ -7,7 +7,8 @@
     "build": "next build",
     "start": "next start",
     "lint": "eslint",
-    "typegen": "sanity schema extract && sanity typegen generate"
+    "typegen": "sanity schema extract && sanity typegen generate",
+    "seed": "node scripts/extract-catalog.mjs && node scripts/write-seed.mjs && sanity datasets import scripts/seed.ndjson --dataset production --missing --project 1ro8h59m"
   },
   "dependencies": {
     "@sanity/icons": "^5.4.1",

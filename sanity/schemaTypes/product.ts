@@ -75,6 +75,29 @@ export const product = defineType({
       ],
     }),
     defineField({
+      name: "packPhotos",
+      type: "array",
+      description: "Site-relative paths such as /assets/photo.jpeg when not using uploaded images.",
+      of: [
+        defineArrayMember({
+          type: "object",
+          fields: [
+            defineField({
+              name: "src",
+              type: "string",
+              validation: (rule) => rule.required(),
+            }),
+            defineField({
+              name: "alt",
+              type: "string",
+              title: "Alternative text",
+            }),
+          ],
+          preview: { select: { title: "src", subtitle: "alt" } },
+        }),
+      ],
+    }),
+    defineField({
       name: "intro",
       type: "array",
       of: [defineArrayMember({ type: "text" })],
