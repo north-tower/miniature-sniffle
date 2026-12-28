@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { Suspense } from "react";
 import { DM_Sans, Fraunces } from "next/font/google";
 import { SanityLive } from "@/sanity/lib/live";
+import { VisualEditingOverlay } from "@/components/visual-editing-overlay";
 import {
   SITE_DESCRIPTION,
   SITE_LOCALE,
@@ -82,6 +83,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         {children}
         <Suspense>
           <SanityLive />
+          <VisualEditingOverlay />
         </Suspense>
       </body>
     </html>

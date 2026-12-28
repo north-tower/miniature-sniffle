@@ -8,7 +8,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   cacheLife("days");
 
   const origin = getSiteUrl();
-  const products = await getProducts();
+  const products = await getProducts({ stega: false });
   const now = new Date();
 
   return [

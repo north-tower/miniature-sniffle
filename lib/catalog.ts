@@ -1,3 +1,4 @@
+import { stegaClean } from "next-sanity";
 import { sanityFetch } from "@/sanity/lib/live";
 import {
   PRODUCT_BY_SLUG_QUERY,
@@ -58,13 +59,21 @@ function mapImages(doc: SanityProduct): ProductImage[] {
   return pack.length ? pack : [logoFallback];
 }
 
+function asVariant(value: string | null): Product["variant"] {
+  const cleaned = stegaClean(value ?? "range");
+  if (cleaned === "mix" || cleaned === "supalick" || cleaned === "range") {
+    return cleaned;
+  }
+  return "range";
+}
+
 export function mapSanityProduct(doc: SanityProduct): Product | null {
-  if (!doc.slug || !doc.name) return null;
-  const variant = doc.variant ?? "range";
+  const slug = stegaClean(doc.slug ?? "");
+  if (!slug || !doc.name) return null;
   return {
-    id: doc.slug,
+    id: slug,
     name: doc.name,
-    variant,
+    variant: asVariant(doc.variant),
     eyebrow: doc.eyebrow ?? "",
     blurb: doc.blurb ?? "",
     sizes: doc.sizes ?? [],
@@ -79,9 +88,14 @@ export function mapSanityProduct(doc: SanityProduct): Product | null {
   };
 }
 
-export async function getProducts(): Promise<Product[]> {
+type FetchOptions = { stega?: boolean };
+
+export async function getProducts(options: FetchOptions = {}): Promise<Product[]> {
   try {
-    const { data } = await sanityFetch({ query: PRODUCTS_QUERY });
+    const { data } = await sanityFetch({
+      query: PRODUCTS_QUERY,
+      stega: options.stega,
+    });
     const docs = (data ?? []) as SanityProduct[];
     const mapped = docs
       .map((doc) => mapSanityProduct(doc))
@@ -92,11 +106,15 @@ export async function getProducts(): Promise<Product[]> {
   }
 }
 
-export async function getProduct(slug: string): Promise<Product | undefined> {
+export async function getProduct(
+  slug: string,
+  options: FetchOptions = {},
+): Promise<Product | undefined> {
   try {
     const { data } = await sanityFetch({
       query: PRODUCT_BY_SLUG_QUERY,
-      params: { slug },
+      params: { slug: stegaClean(slug) },
+      stega: options.stega,
     });
     if (data) {
       const mapped = mapSanityProduct(data as SanityProduct);
@@ -112,10 +130,21 @@ export async function getSiteContacts(): Promise<SiteContact[]> {
   try {
     const { data } = await sanityFetch({ query: SITE_SETTINGS_QUERY });
     const settings = data as { contacts?: Array<Partial<SiteContact> | null> } | null;
-    const contacts = settings?.contacts?.filter(
-      (contact): contact is SiteContact =>
-        Boolean(contact?.display && contact?.tel && contact?.whatsappDigits),
-    );
+    const contacts = settings?.contacts
+      ?.map((contact) =>
+        contact
+          ? {
+              label: contact.label ?? "WhatsApp / call",
+              display: contact.display ?? "",
+              tel: stegaClean(contact.tel ?? ""),
+              whatsappDigits: stegaClean(contact.whatsappDigits ?? ""),
+            }
+          : null,
+      )
+      .filter(
+        (contact): contact is SiteContact =>
+          Boolean(contact?.display && contact.tel && contact.whatsappDigits),
+      );
     return contacts?.length ? contacts : fallbackContacts;
   } catch {
     return fallbackContacts;

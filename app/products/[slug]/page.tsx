@@ -12,7 +12,7 @@ import { breadcrumbJsonLd, productJsonLd } from "@/lib/structured-data";
 export const instant = false;
 
 export async function generateStaticParams() {
-  const products = await getProducts();
+  const products = await getProducts({ stega: false });
   return products.map(product => ({ slug: product.id }));
 }
 
@@ -22,7 +22,7 @@ export async function generateMetadata({
   params: Promise<{ slug: string }>;
 }): Promise<Metadata> {
   const { slug } = await params;
-  const product = await getProduct(slug);
+  const product = await getProduct(slug, { stega: false });
   if (!product) {
     return { title: "Product", robots: { index: false, follow: true } };
   }
