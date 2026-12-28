@@ -16,6 +16,65 @@ export const siteSettings = defineType({
       type: "string",
     }),
     defineField({
+      name: "hero",
+      type: "object",
+      description: "Images on the home hero. Leave empty to keep the site defaults.",
+      fields: [
+        defineField({
+          name: "sceneImage",
+          type: "image",
+          title: "Scene photo",
+          description: "The farm or livestock photo behind the pack.",
+          options: { hotspot: true },
+          fields: [
+            defineField({
+              name: "alt",
+              type: "string",
+              title: "Alternative text",
+            }),
+          ],
+        }),
+        defineField({
+          name: "packImage",
+          type: "image",
+          title: "Pack overlay",
+          description: "Product sack or pack shown over the scene. PNG with a transparent background works best.",
+          options: { hotspot: true },
+          fields: [
+            defineField({
+              name: "alt",
+              type: "string",
+              title: "Alternative text",
+            }),
+          ],
+        }),
+        defineField({
+          name: "featuredImage",
+          type: "image",
+          title: "Featured product thumbnail",
+          description: "Small photo on the featured product chip.",
+          options: { hotspot: true },
+          fields: [
+            defineField({
+              name: "alt",
+              type: "string",
+              title: "Alternative text",
+            }),
+          ],
+        }),
+        defineField({
+          name: "featuredTitle",
+          type: "string",
+          description: "Label on the featured chip, e.g. High Phosphorus.",
+        }),
+        defineField({
+          name: "featuredHref",
+          type: "string",
+          description: "Link for the featured chip, e.g. /products/high-phosphorus.",
+        }),
+      ],
+    }),
+    defineField({
       name: "contacts",
       type: "array",
       of: [

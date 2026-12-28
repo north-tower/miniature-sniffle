@@ -3,12 +3,10 @@ import FarmHero from "@/components/FarmHero";
 import { ProductCard } from "@/components/product-card";
 import { SiteFooter, SiteHeader } from "@/components/site-chrome";
 import { contactWhatsappHref } from "@/lib/products";
-import { getProducts, getSiteContacts, primaryWhatsappHref } from "@/lib/catalog";
+import { getHeroMedia, getProducts, getSiteContacts, primaryWhatsappHref } from "@/lib/catalog";
 import type { Metadata } from "next";
 import { JsonLd } from "@/components/json-ld";
 import { organizationJsonLd, websiteJsonLd } from "@/lib/structured-data";
-
-const heroFattener = "/assets/afyagold-cattle-feed-sack.png";
 
 export const instant = false;
 
@@ -29,8 +27,11 @@ export const metadata: Metadata = {
 };
 
 export default async function Home() {
-  const products = await getProducts();
-  const siteContacts = await getSiteContacts();
+  const [products, siteContacts, hero] = await Promise.all([
+    getProducts(),
+    getSiteContacts(),
+    getHeroMedia(),
+  ]);
   const whatsappHref = primaryWhatsappHref(siteContacts);
   const whatsappDigits = siteContacts[0]?.whatsappDigits;
 
@@ -40,7 +41,14 @@ export default async function Home() {
       <SiteHeader />
       <main>
         <FarmHero
-          productImageSrc={heroFattener}
+          productImageSrc={hero.packSrc}
+          productImageAlt={hero.packAlt}
+          sceneImageSrc={hero.sceneSrc}
+          sceneImageAlt={hero.sceneAlt}
+          featuredImageSrc={hero.featuredSrc}
+          featuredImageAlt={hero.featuredAlt}
+          featuredTitle={hero.featuredTitle}
+          featuredHref={hero.featuredHref}
           whatsappHref={whatsappHref}
           productsHref="#products"
         />

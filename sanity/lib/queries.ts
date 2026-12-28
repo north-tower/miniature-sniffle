@@ -44,10 +44,28 @@ export const PRODUCT_BY_SLUG_QUERY = defineQuery(`
   }
 `);
 
+const heroImageProjection = `
+  alt,
+  hotspot,
+  crop,
+  asset->{
+    _id,
+    url,
+    metadata { lqip, dimensions { width, height } }
+  }
+`;
+
 export const SITE_SETTINGS_QUERY = defineQuery(`
   *[_type == "siteSettings" && _id == "siteSettings"][0] {
     title,
     tagline,
+    hero {
+      sceneImage { ${heroImageProjection} },
+      packImage { ${heroImageProjection} },
+      featuredImage { ${heroImageProjection} },
+      featuredTitle,
+      featuredHref
+    },
     contacts[] { label, display, tel, whatsappDigits }
   }
 `);

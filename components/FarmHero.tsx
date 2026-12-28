@@ -1,9 +1,27 @@
-type Props = { whatsappHref?: string; productsHref?: string; productImageSrc?: string };
+type Props = {
+  whatsappHref?: string;
+  productsHref?: string;
+  productImageSrc?: string;
+  productImageAlt?: string;
+  sceneImageSrc?: string;
+  sceneImageAlt?: string;
+  featuredImageSrc?: string;
+  featuredImageAlt?: string;
+  featuredTitle?: string;
+  featuredHref?: string;
+};
 
 export default function FarmHero({
   whatsappHref = "https://wa.me/254729946999",
   productsHref = "#products",
   productImageSrc,
+  productImageAlt = "AfyaGold Mara Nyama cattle feed fattener",
+  sceneImageSrc = "/assets/stocklick-cow.jpg",
+  sceneImageAlt = "",
+  featuredImageSrc = "/assets/maziwa-mix-20kg-buckets.jpeg",
+  featuredImageAlt = "",
+  featuredTitle = "High Phosphorus",
+  featuredHref = "/products/high-phosphorus",
 }: Props) {
   return (
     <section className="fh" id="home" aria-label="Introduction">
@@ -40,8 +58,8 @@ export default function FarmHero({
           <div className="fh-visual">
             <div className="fh-photo">
               <img
-                src="/assets/stocklick-cow.jpg"
-                alt=""
+                src={sceneImageSrc}
+                alt={sceneImageAlt}
                 width={900}
                 height={1200}
                 decoding="async"
@@ -52,7 +70,7 @@ export default function FarmHero({
               <img
                 className="fh-pack"
                 src={productImageSrc}
-                alt="AfyaGold Mara Nyama cattle feed fattener"
+                alt={productImageAlt}
                 width={640}
                 height={640}
                 fetchPriority="high"
@@ -62,11 +80,11 @@ export default function FarmHero({
 
             <p className="fh-badge">For high-yielding dairy</p>
 
-            <a className="fh-pick" href="/products/high-phosphorus">
-              <img src="/assets/maziwa-mix-20kg-buckets.jpeg" alt="" width={48} height={48} />
+            <a className="fh-pick" href={featuredHref}>
+              <img src={featuredImageSrc} alt={featuredImageAlt} width={48} height={48} />
               <span>
                 <small>Featured</small>
-                High Phosphorus
+                {featuredTitle}
               </span>
               <b aria-hidden="true">+</b>
             </a>

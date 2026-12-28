@@ -1,5 +1,7 @@
 import { stegaClean } from "next-sanity";
+import type { SanityImageSource } from "@sanity/image-url";
 import { sanityFetch } from "@/sanity/lib/live";
+import { urlFor } from "@/sanity/lib/image";
 import {
   PRODUCT_BY_SLUG_QUERY,
   PRODUCTS_QUERY,
@@ -124,6 +126,70 @@ export async function getProduct(
     // use local catalogue
   }
   return fallbackProducts.find((product) => product.id === slug);
+}
+
+type SanityHeroImage = {
+  alt?: string | null;
+  hotspot?: unknown;
+  crop?: unknown;
+  asset?: { _id?: string | null; url?: string | null } | null;
+};
+
+export type HeroMedia = {
+  sceneSrc: string;
+  sceneAlt: string;
+  packSrc: string;
+  packAlt: string;
+  featuredSrc: string;
+  featuredAlt: string;
+  featuredTitle: string;
+  featuredHref: string;
+};
+
+const heroFallbacks: HeroMedia = {
+  sceneSrc: "/assets/stocklick-cow.jpg",
+  sceneAlt: "",
+  packSrc: "/assets/afyagold-cattle-feed-sack.png",
+  packAlt: "AfyaGold Mara Nyama cattle feed fattener",
+  featuredSrc: "/assets/maziwa-mix-20kg-buckets.jpeg",
+  featuredAlt: "",
+  featuredTitle: "High Phosphorus",
+  featuredHref: "/products/high-phosphorus",
+};
+
+function sanityImageUrl(image: SanityHeroImage | null | undefined, width: number): string | null {
+  if (!image?.asset?._id && !image?.asset?.url) return null;
+  try {
+    return urlFor(image as SanityImageSource).width(width).fit("max").url();
+  } catch {
+    return image.asset?.url ?? null;
+  }
+}
+
+export async function getHeroMedia(): Promise<HeroMedia> {
+  try {
+    const { data } = await sanityFetch({ query: SITE_SETTINGS_QUERY });
+    const hero = (data as { hero?: {
+      sceneImage?: SanityHeroImage | null;
+      packImage?: SanityHeroImage | null;
+      featuredImage?: SanityHeroImage | null;
+      featuredTitle?: string | null;
+      featuredHref?: string | null;
+    } | null } | null)?.hero;
+
+    return {
+      sceneSrc: sanityImageUrl(hero?.sceneImage, 1600) ?? heroFallbacks.sceneSrc,
+      sceneAlt: stegaClean(hero?.sceneImage?.alt ?? heroFallbacks.sceneAlt),
+      packSrc: sanityImageUrl(hero?.packImage, 900) ?? heroFallbacks.packSrc,
+      packAlt: stegaClean(hero?.packImage?.alt ?? heroFallbacks.packAlt),
+      featuredSrc: sanityImageUrl(hero?.featuredImage, 192) ?? heroFallbacks.featuredSrc,
+      featuredAlt: stegaClean(hero?.featuredImage?.alt ?? heroFallbacks.featuredAlt),
+      featuredTitle: stegaClean(hero?.featuredTitle ?? "") || heroFallbacks.featuredTitle,
+      featuredHref: stegaClean(hero?.featuredHref ?? "") || heroFallbacks.featuredHref,
+    };
+  } catch {
+    return heroFallbacks;
+  }
 }
 
 export async function getSiteContacts(): Promise<SiteContact[]> {
