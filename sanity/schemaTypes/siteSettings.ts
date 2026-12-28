@@ -75,6 +75,43 @@ export const siteSettings = defineType({
       ],
     }),
     defineField({
+      name: "about",
+      type: "object",
+      description: "Home About us section. Leave empty to keep the site defaults.",
+      fields: [
+        defineField({
+          name: "eyebrow",
+          type: "string",
+        }),
+        defineField({
+          name: "heading",
+          type: "string",
+        }),
+        defineField({
+          name: "paragraphs",
+          type: "array",
+          of: [defineArrayMember({ type: "text", rows: 4 })],
+        }),
+        defineField({
+          name: "ctaLabel",
+          type: "string",
+          title: "Link label",
+        }),
+        defineField({
+          name: "photo",
+          type: "image",
+          options: { hotspot: true },
+          fields: [
+            defineField({
+              name: "alt",
+              type: "string",
+              title: "Alternative text",
+            }),
+          ],
+        }),
+      ],
+    }),
+    defineField({
       name: "contacts",
       type: "array",
       of: [

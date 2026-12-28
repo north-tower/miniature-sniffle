@@ -192,6 +192,57 @@ export async function getHeroMedia(): Promise<HeroMedia> {
   }
 }
 
+export type AboutContent = {
+  eyebrow: string;
+  heading: string;
+  paragraphs: string[];
+  ctaLabel: string;
+  photoSrc: string;
+  photoAlt: string;
+};
+
+const aboutFallbacks: AboutContent = {
+  eyebrow: "About us",
+  heading: "Rooted in everyday farm life.",
+  paragraphs: [
+    "AfyaGold is distributed by Max Yield Gold, bringing dairy and livestock mineral supplements to farmers, families and businesses across Kenya.",
+    "From small-scale dairy keepers to wholesale retailers, our products are made for the people who show up every day for their animals. We are easy to reach — a WhatsApp message is all it takes.",
+  ],
+  ctaLabel: "Ask us anything",
+  photoSrc: "/assets/maziwa-mix-field.jpg",
+  photoAlt: "AfyaGold High Phosphorus dairy mineral bucket on a farm crate",
+};
+
+export async function getAboutContent(): Promise<AboutContent> {
+  try {
+    const { data } = await sanityFetch({ query: SITE_SETTINGS_QUERY });
+    const about = (data as {
+      about?: {
+        eyebrow?: string | null;
+        heading?: string | null;
+        paragraphs?: Array<string | null> | null;
+        ctaLabel?: string | null;
+        photo?: SanityHeroImage | null;
+      } | null;
+    } | null)?.about;
+
+    const paragraphs = (about?.paragraphs ?? [])
+      .map((paragraph) => stegaClean(paragraph ?? "").trim())
+      .filter(Boolean);
+
+    return {
+      eyebrow: stegaClean(about?.eyebrow ?? "") || aboutFallbacks.eyebrow,
+      heading: stegaClean(about?.heading ?? "") || aboutFallbacks.heading,
+      paragraphs: paragraphs.length ? paragraphs : aboutFallbacks.paragraphs,
+      ctaLabel: stegaClean(about?.ctaLabel ?? "") || aboutFallbacks.ctaLabel,
+      photoSrc: sanityImageUrl(about?.photo, 1400) ?? aboutFallbacks.photoSrc,
+      photoAlt: stegaClean(about?.photo?.alt ?? "") || aboutFallbacks.photoAlt,
+    };
+  } catch {
+    return aboutFallbacks;
+  }
+}
+
 export async function getSiteContacts(): Promise<SiteContact[]> {
   try {
     const { data } = await sanityFetch({ query: SITE_SETTINGS_QUERY });

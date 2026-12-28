@@ -66,6 +66,13 @@ export const SITE_SETTINGS_QUERY = defineQuery(`
       featuredTitle,
       featuredHref
     },
+    about {
+      eyebrow,
+      heading,
+      paragraphs,
+      ctaLabel,
+      photo { ${heroImageProjection} }
+    },
     contacts[] { label, display, tel, whatsappDigits }
   }
 `);

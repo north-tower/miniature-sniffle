@@ -3,7 +3,13 @@ import FarmHero from "@/components/FarmHero";
 import { ProductCard } from "@/components/product-card";
 import { SiteFooter, SiteHeader } from "@/components/site-chrome";
 import { contactWhatsappHref } from "@/lib/products";
-import { getHeroMedia, getProducts, getSiteContacts, primaryWhatsappHref } from "@/lib/catalog";
+import {
+  getAboutContent,
+  getHeroMedia,
+  getProducts,
+  getSiteContacts,
+  primaryWhatsappHref,
+} from "@/lib/catalog";
 import type { Metadata } from "next";
 import { JsonLd } from "@/components/json-ld";
 import { organizationJsonLd, websiteJsonLd } from "@/lib/structured-data";
@@ -27,10 +33,11 @@ export const metadata: Metadata = {
 };
 
 export default async function Home() {
-  const [products, siteContacts, hero] = await Promise.all([
+  const [products, siteContacts, hero, about] = await Promise.all([
     getProducts(),
     getSiteContacts(),
     getHeroMedia(),
+    getAboutContent(),
   ]);
   const whatsappHref = primaryWhatsappHref(siteContacts);
   const whatsappDigits = siteContacts[0]?.whatsappDigits;
@@ -188,27 +195,20 @@ export default async function Home() {
             <div className="about-copy">
               <div className="eyebrow">
                 <span className="eyebrow__rule" aria-hidden="true" />
-                About us
+                {about.eyebrow}
               </div>
-              <h2>Rooted in everyday farm life.</h2>
-              <p>
-                AfyaGold is distributed by Max Yield Gold, bringing dairy and
-                livestock mineral supplements to farmers, families and businesses
-                across Kenya.
-              </p>
-              <p>
-                From small-scale dairy keepers to wholesale retailers, our products
-                are made for the people who show up every day for their animals.
-                We are easy to reach — a WhatsApp message is all it takes.
-              </p>
+              <h2>{about.heading}</h2>
+              {about.paragraphs.map((paragraph) => (
+                <p key={paragraph}>{paragraph}</p>
+              ))}
               <a className="text-link" href={whatsappHref} target="_blank" rel="noreferrer">
-                Ask us anything <ArrowRight size={16} aria-hidden="true" />
+                {about.ctaLabel} <ArrowRight size={16} aria-hidden="true" />
               </a>
             </div>
             <figure className="about-photo">
               <img
-                src="/assets/maziwa-mix-field.jpg"
-                alt="AfyaGold High Phosphorus dairy mineral bucket on a farm crate"
+                src={about.photoSrc}
+                alt={about.photoAlt}
                 width={900}
                 height={700}
               />
